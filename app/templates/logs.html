@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Журнал доступу — Кабінет перепусток{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+    <div class="panel card">
+        <h2>Журнал доступу</h2>
+        <table class="table" style="margin-top:10px">
+            <thead><tr><th>Час</th><th>Дія</th><th>Перепустка</th><th>Примітка</th></tr></thead>
+            <tbody>
+            {% for l in logs %}
+            <tr>
+                <td>{{ l.timestamp }}</td>
+                <td>{{ "Вхід" if l.action=="enter" else "Вихід" }}</td>
+                <td>{% if l.pass_ref %}№ {{ l.pass_ref.number }} ({{ l.pass_ref.employee.full_name if l.pass_ref.employee }}){% else %}—{% endif %}</td>
+                <td>{{ l.note or "—" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4"><span class="helper">Поки що записів немає.</span></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel card">
+        <h2>Нова подія</h2>
+        {% if user.role == 'admin' %}
+        <form class="form" action="/logs/create" method="post" style="margin-top:10px">
+            <select class="select" name="pass_id" required>
+                <option value="" disabled selected>Оберіть перепустку</option>
+                {% for p in passes %}
+                <option value="{{ p.id }}">№ {{ p.number }} — {{ p.employee.full_name if p.employee }}</option>
+                {% endfor %}
+            </select>
+            <div class="row">
+                <select class="select" name="action" required>
+                    <option value="enter">Вхід</option>
+                    <option value="exit">Вихід</option>
+                </select>
+                <input class="input" type="text" name="note" placeholder="Примітка (необов'язково)" />
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit">Додати запис</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="helper">Лише адміністратор може додавати записи в журнал.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

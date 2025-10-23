@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Головна — Кабінет перепусток{% endblock %}
+{% block content %}
+<div class="panel card">
+    <h2>Ласкаво просимо!</h2>
+    <p class="helper">Це навчальний застосунок для керування перепустками співробітників.</p>
+    <div class="actions" style="margin-top:10px">
+        <a class="btn" href="/passes">Перейти до перепусток</a>
+        <a class="btn secondary" href="/employees">Співробітники</a>
+        <a class="btn secondary" href="/logs">Журнал доступу</a>
+    </div>
+    <hr class="line" />
+    <small class="helper">Документація API доступна за посиланням <a href="/docs">/docs</a>.</small>
+</div>
+{% endblock %}

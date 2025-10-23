@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Перепустки — Кабінет перепусток{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+    <!-- Список перепусток -->
+    <div class="panel card">
+        <h2>Перепустки</h2>
+        <table class="table" style="margin-top:10px">
+            <thead>
+            <tr>
+                <th>№</th>
+                <th>Тип</th>
+                <th>Статус</th>
+                <th>Співробітник</th>
+                {% if user.role == 'admin' %}<th style="width:160px">Дії</th>{% endif %}
+            </tr>
+            </thead>
+            <tbody>
+            {% for p in passes %}
+            <tr>
+                <td><b>{{ p.number }}</b></td>
+                <td>{{ "Постійна" if p.type=="permanent" else "Тимчасова" }}</td>
+                <td>
+                    {% if p.status == "active" %}<span class="badge ok">Активна</span>
+                    {% elif p.status == "blocked" %}<span class="badge block">Заблокована</span>
+                    {% else %}<span class="badge warn">Прострочена</span>{% endif %}
+                </td>
+                <td>{% if p.employee %}{{ p.employee.full_name }}{% else %}<span class="helper">—</span>{% endif %}</td>
+                {% if user.role == 'admin' %}
+                <td class="actions">
+                    <a class="btn secondary" href="/passes/edit/{{ p.id }}">Редагувати</a>
+                    <a class="btn danger" href="/passes/delete/{{ p.id }}" onclick="return confirm('Видалити перепустку {{ p.number }}?')">Видалити</a>
+                </td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr><td colspan="5"><span class="helper">Поки що немає записів.</span></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Форма створення -->
+    <div class="panel card">
+        <h2>Нова перепустка</h2>
+        {% if user.role == 'admin' %}
+        <form class="form" action="/passes/create" method="post" style="margin-top:10px">
+            <input class="input" type="text" name="number" placeholder="Номер" required />
+            <div class="row">
+                <select class="select" name="type" required>
+                    <option value="temporary">Тимчасова</option>
+                    <option value="permanent">Постійна</option>
+                </select>
+                <select class="select" name="status" required>
+                    <option value="active">Активна</option>
+                    <option value="blocked">Заблокована</option>
+                    <option value="expired">Прострочена</option>
+                </select>
+            </div>
+            <select class="select" name="employee_id" required>
+                <option value="" disabled selected>Оберіть співробітника</option>
+                {% for e in employees %}
+                <option value="{{ e.id }}">{{ e.full_name }}{% if e.position %} — {{ e.position }}{% endif %}</option>
+                {% endfor %}
+            </select>
+            <div class="actions">
+                <button class="btn" type="submit">Додати перепустку</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="helper">Лише адміністратор може створювати/редагувати перепустки.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

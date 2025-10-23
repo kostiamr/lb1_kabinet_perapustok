@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Редагування перепустки — Кабінет перепусток{% endblock %}
+{% block content %}
+<div class="panel card" style="max-width:720px;margin:auto">
+    <h2>Редагувати перепустку <span class="badge">№ {{ p.number }}</span></h2>
+    <form class="form" action="/passes/update/{{ p.id }}" method="post" style="margin-top:12px">
+        <input class="input" type="text" name="number" value="{{ p.number }}" required />
+        <div class="row">
+            <select class="select" name="type" required>
+                <option value="temporary" {% if p.type=='temporary' %}selected{% endif %}>Тимчасова</option>
+                <option value="permanent" {% if p.type=='permanent' %}selected{% endif %}>Постійна</option>
+            </select>
+            <select class="select" name="status" required>
+                <option value="active"   {% if p.status=='active' %}selected{% endif %}>Активна</option>
+                <option value="blocked"  {% if p.status=='blocked' %}selected{% endif %}>Заблокована</option>
+                <option value="expired"  {% if p.status=='expired' %}selected{% endif %}>Прострочена</option>
+            </select>
+        </div>
+        <select class="select" name="employee_id" required>
+            {% for e in employees %}
+            <option value="{{ e.id }}" {% if e.id==p.employee_id %}selected{% endif %}>{{ e.full_name }}{% if e.position %} — {{ e.position }}{% endif %}</option>
+            {% endfor %}
+        </select>
+        <div class="actions">
+            <button class="btn" type="submit">Зберегти зміни</button>
+            <a class="btn secondary" href="/passes">Скасувати</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

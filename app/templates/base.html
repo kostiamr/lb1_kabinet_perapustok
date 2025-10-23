@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Кабінет перепусток{% endblock %}</title>
+    <!-- cache-busting: -->
+    <link rel="stylesheet" href="/static/style.css?v=20251010" />
+</head>
+<body>
+<header class="site-header">
+    <div class="wrap">
+        <a class="brand" href="/">
+            <span class="brand-box">KP</span>
+            <span class="brand-title">Кабінет перепусток</span>
+        </a>
+
+        <nav class="nav">
+            <a href="/passes">Перепустки</a>
+            <a href="/employees">Співробітники</a>
+            <a href="/logs">Журнал</a>
+            <a href="/docs">API</a>
+
+            <span class="nav-right">
+          {% if user and user.username != 'guest' %}
+            <span class="user-chip">👤 {{ user.username }} ({{ user.role }})</span>
+            <a class="btn btn-ghost" href="/logout">Вийти</a>
+          {% else %}
+            <a class="btn btn-ghost" href="/login">Увійти</a>
+          {% endif %}
+        </span>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="wrap">
+        © Автор: Марцинюк Костянтин / Martsyniuk Kostiantyn
+    </div>
+</footer>
+</body>
+</html>

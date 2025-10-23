@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Перепустки{% endblock %}
+{% block content %}
+<h2>Список перепусток</h2>
+<ul>
+    {% for p in passes %}
+    <li>
+        № {{ p.number }} — {{ p.type }} — <b>{{ p.status }}</b>
+        {% if p.employee %} — <i>{{ p.employee.full_name }}</i>{% endif %}
+        {% if user.role == 'admin' %}
+        <a href="/passes/edit/{{ p.id }}">✏️</a>
+        <a href="/passes/delete/{{ p.id }}" onclick="return confirm('Видалити перепустку?');">🗑️</a>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+
+{% if user.role == 'admin' %}
+<h3>Створити нову перепустку</h3>
+<form action="/passes/create" method="post">
+    <input type="text" name="number" placeholder="Номер" required>
+    <select name="type" required>
+        <option value="temporary">Тимчасова</option>
+        <option value="permanent">Постійна</option>
+    </select>
+    <select name="status" required>
+        <option value="active">Активна</option>
+        <option value="blocked">Заблокована</option>
+        <option value="expired">Прострочена</option>
+    </select>
+    <select name="employee_id" required>
+        <option value="" disabled selected>Оберіть співробітника</option>
+        {% for e in employees %}
+        <option value="{{ e.id }}">{{ e.full_name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Додати</button>
+</form>
+{% else %}
+<p><i>Лише адміністратор може створювати/редагувати перепустки.</i></p>
+{% endif %}
+{% endblock %}
